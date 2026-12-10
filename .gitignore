@@ -8,3 +8,4 @@ config.json
 sab-watchdog
 metadata-worker/__pycache__/
 metadata-worker/__pycache__/worker.cpython-311.pyc
+/sab-watchdog/
