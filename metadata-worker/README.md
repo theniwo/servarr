@@ -136,13 +136,25 @@ The `/fullscan` endpoint allows you to manually trigger a complete synchronizati
 By default, the worker pauses for **2 seconds between each movie**. This prevents hardware overhead and protects your system from hitting external API rate limits (e.g., TMDb or Trakt).
 
 ```bash
-curl -X POST "http://YOUR-WORKER-IP:8000/fullscan"
+curl -X POST "http://localhost:8000/fullscan"
+```
+or if this doesn't work
+```bash
+curl -X POST http://localhost:8787/fullscan \
+  -H 'Content-Type: application/json' \
+    -d '{}'
 ```
 ### 2. Flood Mode (Fast Mode)
 This mode disables the 2-second delay entirely. The worker will process your entire Radarr database as fast as possible in a single run. Use this if you want a rapid initial sync and have a smaller database.
 
 ```bash
-curl -X POST "http://YOUR-WORKER-IP:8000/fullscan?flood=true"
+curl -X POST "http://localhost:8000/fullscan?flood=true"
+```
+or if this doesn't work
+```bash
+curl -X POST http://localhost:8787/fullscan?flood=true \
+  -H 'Content-Type: application/json' \
+    -d '{}'
 ```
 
 ## ⏰ Automatic Background Synchronization (Cron Job)
