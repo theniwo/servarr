@@ -333,6 +333,28 @@ services:
       - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
+  dreimetadaten-provider:
+    build: https://github.com/eisregner/audiobookshelf-dreimetadaten-provider.git#main
+    networks:
+      - default
+      - apprise-net
+    restart: unless-stopped
+    env_file:
+      - ./global.env
+    environment:
+      - PUID=1000
+      - PGID=1000
+    healthcheck:
+      test: "exit 0"
+      interval: 60s
+      timeout: 20s
+      retries: 5
+    labels:
+      - "wud.watch=true"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
+      - "wud.watch.digest=true"
+
   bazarr:
     image: lscr.io/linuxserver/bazarr:latest
     env_file:
