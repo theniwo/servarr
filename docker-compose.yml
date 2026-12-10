@@ -1013,7 +1013,7 @@ services:
       - 8080:8080
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/api?mode=version&apikey=$SABNZBD_APIKEY"]
+      test: ["CMD-SHELL", "curl -f 'http://localhost:8080/api?mode=version&apikey=$$SABNZBD_APIKEY'"]
       interval: 1m
       timeout: 10s
       retries: 3
@@ -1029,19 +1029,26 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /usr/bin/docker:/usr/bin/docker:ro
+      - /scratch/downloads:/data/downloads
+      - /var/lib/docker-plugins/rclone/cache/vfs:/vfs-cache:ro
     env_file:
       - ./global.env
       - ./sab.env
     environment:
       - SABNZBD_URL=http://sabnzbd:8080
       - SABNZBD_CONTAINER=servarr-sabnzbd-1
-      - DISK_FREE_THRESHOLD_GB=1
-      - DEBUG_MODE=false
+      - DOWNLOAD_ROOT=/data/downloads
+      - VFS_CACHE_ROOT=/vfs-cache
+      - LOW_DISK_THRESHOLD_GB=25
+      - CLEANUP_TARGET_GB=35
+      - VFS_LOW_DISK_THRESHOLD_GB=10
+      - VFS_RESUME_THRESHOLD_GB=15
+      - ORPHAN_MIN_AGE_HOURS=24
     depends_on:
       sabnzbd:
         condition: service_started
     healthcheck:
-      test: "exit 0"
+      test: ["CMD", "python", "sab_watchdog.py", "--healthcheck"]
       interval: 60s
       timeout: 20s
       retries: 5
