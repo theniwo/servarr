@@ -188,7 +188,7 @@ services:
       - calibre
 
   abr:
-    image: markbeep/audiobookrequest:1
+    image: markbeep/audiobookrequest:2
     env_file:
       - ./abr.env
       - ./global.env
@@ -314,6 +314,7 @@ services:
       - /mnt/MEDIA/AUDIO/Podcasts:/mnt/podcasts
       - /mnt/MEDIA/AUDIO/Audioplays:/mnt/audioplays
       - /mnt/MEDIA/LECTIO/E-Books:/mnt/E-Books
+      - abs_backups:/backups
       - abs_config:/config
       - abs_metadata:/metadata
     env_file:
