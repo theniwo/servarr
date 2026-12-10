@@ -7,6 +7,7 @@ volumes:
   abr-db_backup:
   abr-db_data:
   abr_config:
+  abs_backups:
   abs_config:
   abs_metadata:
   bazarr_config:
@@ -187,7 +188,7 @@ services:
       - calibre
 
   abr:
-    image: markbeep/audiobookrequest:1
+    image: markbeep/audiobookrequest:2
     env_file:
       - ./abr.env
       - ./global.env
@@ -214,7 +215,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   abr-db:
@@ -231,8 +233,10 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
+      - "wud.tag.include=^16([.].*)?$$"
 
   abr-db_backup:
     image: prodrigestivill/postgres-backup-local
@@ -293,7 +297,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   abs:
@@ -309,6 +314,7 @@ services:
       - /mnt/MEDIA/AUDIO/Podcasts:/mnt/podcasts
       - /mnt/MEDIA/AUDIO/Audioplays:/mnt/audioplays
       - /mnt/MEDIA/LECTIO/E-Books:/mnt/E-Books
+      - abs_backups:/backups
       - abs_config:/config
       - abs_metadata:/metadata
     env_file:
@@ -323,7 +329,30 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
+      - "wud.watch.digest=true"
+
+  dreimetadaten-provider:
+    build: https://github.com/eisregner/audiobookshelf-dreimetadaten-provider.git#main
+    networks:
+      - default
+      - apprise-net
+    restart: unless-stopped
+    env_file:
+      - ./global.env
+    environment:
+      - PUID=1000
+      - PGID=1000
+    healthcheck:
+      test: "exit 0"
+      interval: 60s
+      timeout: 20s
+      retries: 5
+    labels:
+      - "wud.watch=true"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   bazarr:
@@ -346,7 +375,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   deluge:
@@ -383,7 +413,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
     profiles: ["downloader"]
 
@@ -414,7 +445,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
     profiles: ["downloader"]
 
@@ -448,7 +480,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
     profiles: ["downloader"]
 
@@ -487,7 +520,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   jellyseerr:
@@ -512,7 +546,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   jellystat:
@@ -541,7 +576,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   jellystat-db:
@@ -561,8 +597,10 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
+      - "wud.tag.include=^16([.].*)?$$"
 
   jellystat-db_backup:
     image: prodrigestivill/postgres-backup-local
@@ -623,7 +661,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   lazylibrarian:
@@ -651,7 +690,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   nzbhydra2:
@@ -681,7 +721,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   picard:
@@ -699,7 +740,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
     profiles: ["editor"]
 
@@ -731,7 +773,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   qbittorrent:
@@ -769,7 +812,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
     profiles: ["downloader"]
 
@@ -802,7 +846,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   radarr-db:
@@ -819,8 +864,10 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
+      - "wud.tag.include=^16([.].*)?$$"
 
   radarr-db_backup:
     image: prodrigestivill/postgres-backup-local
@@ -879,7 +926,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   metadata-worker:
@@ -927,7 +975,7 @@ services:
       #- "wud.watch.digest=true"
 
   recyclarr:
-    image: ghcr.io/recyclarr/recyclarr:8
+    image: ghcr.io/recyclarr/recyclarr:9
     user: 1000:1000
     #networks: [recyclarr]
     volumes:
@@ -941,7 +989,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   sabnzbd:
@@ -964,13 +1013,14 @@ services:
       - 8080:8080
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/api?mode=version&apikey=$SABNZBD_APIKEY"]
+      test: ["CMD-SHELL", "curl -f 'http://localhost:8080/api?mode=version&apikey=$$SABNZBD_APIKEY'"]
       interval: 1m
       timeout: 10s
       retries: 3
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   sab-watchdog:
@@ -979,25 +1029,33 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /usr/bin/docker:/usr/bin/docker:ro
+      - /scratch/downloads:/data/downloads
+      - /var/lib/docker-plugins/rclone/cache/vfs:/vfs-cache:ro
     env_file:
       - ./global.env
       - ./sab.env
     environment:
       - SABNZBD_URL=http://sabnzbd:8080
       - SABNZBD_CONTAINER=servarr-sabnzbd-1
-      - DISK_FREE_THRESHOLD_GB=1
-      - DEBUG_MODE=false
+      - DOWNLOAD_ROOT=/data/downloads
+      - VFS_CACHE_ROOT=/vfs-cache
+      - LOW_DISK_THRESHOLD_GB=25
+      - CLEANUP_TARGET_GB=35
+      - VFS_LOW_DISK_THRESHOLD_GB=10
+      - VFS_RESUME_THRESHOLD_GB=15
+      - ORPHAN_MIN_AGE_HOURS=24
     depends_on:
       sabnzbd:
         condition: service_started
     healthcheck:
-      test: "exit 0"
+      test: ["CMD", "python", "sab_watchdog.py", "--healthcheck"]
       interval: 60s
       timeout: 20s
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   # Used for MyAnonamouse
@@ -1028,7 +1086,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
     profiles: ["downloader"]
 
@@ -1113,7 +1172,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   transmission:
@@ -1154,7 +1214,8 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
     profiles: ["downloader"]
 
@@ -1194,10 +1255,10 @@ services:
       - PUID=1000
       - PGID=1000
       #- VPN_SERVICE_PROVIDER=airvpn
-      #- VPN_TYPE=wireguard
+      - VPN_TYPE=wireguard
       #- SERVER_COUNTRIES=Netherlands
       - VPN_SERVICE_PROVIDER=custom
-      - OPENVPN_CUSTOM_CONFIG=/gluetun/myvpn.ovpn
+      - WIREGUARD_CONF_SECRETFILE=/gluetun/myvpn.conf
       - VPN_BLOCK_OUTSIDE_DNS=true
       - DNS_KEEP_NAMESERVER=off # Highly recommended to leave off
       #- DOT=off
@@ -1219,7 +1280,8 @@ services:
       #retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
   #test:
@@ -1257,5 +1319,6 @@ services:
       retries: 5
     labels:
       - "wud.watch=true"
-      - "wud.trigger.include=local"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
