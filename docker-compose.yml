@@ -42,6 +42,7 @@ volumes:
   recyclarr_config:
   sabnzbd_config:
   seedboxapi_config:
+  seerr_config:
   sonarr_config:
   transmission_config:
   vpn_config:
@@ -1147,6 +1148,40 @@ services:
 #      - "wud.watch=true"
 #      - "wud.trigger.include=local"
 #      - "wud.watch.digest=true"
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    init: true
+    env_file:
+      - ./global.env
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - LOG_LEVEL=debug
+      - PORT=5055 #optional
+    ports:
+      - 5055:5055
+    volumes:
+      - seerr_config:/app/config
+    networks:
+      - default
+      - apprise-net
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+    security_opt:
+      - no-new-privileges
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    labels:
+      - "wud.watch=true"
+      - "wud.trigger.dockercompose.local.enabled=true"
+      - "wud.trigger.apprise.local.enabled=true"
+      - "wud.watch.digest=true"
 
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
