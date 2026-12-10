@@ -975,7 +975,7 @@ services:
       #- "wud.watch.digest=true"
 
   recyclarr:
-    image: ghcr.io/recyclarr/recyclarr:8
+    image: ghcr.io/recyclarr/recyclarr:9
     user: 1000:1000
     #networks: [recyclarr]
     volumes:
