@@ -1255,10 +1255,10 @@ services:
       - PUID=1000
       - PGID=1000
       #- VPN_SERVICE_PROVIDER=airvpn
-      #- VPN_TYPE=wireguard
+      - VPN_TYPE=wireguard
       #- SERVER_COUNTRIES=Netherlands
       - VPN_SERVICE_PROVIDER=custom
-      - OPENVPN_CUSTOM_CONFIG=/gluetun/myvpn.ovpn
+      - WIREGUARD_CONF_SECRETFILE=/gluetun/myvpn.conf
       - VPN_BLOCK_OUTSIDE_DNS=true
       - DNS_KEEP_NAMESERVER=off # Highly recommended to leave off
       #- DOT=off
