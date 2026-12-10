@@ -5,5 +5,6 @@ config.json
 *.pyc
 *bak*
 *back*
+sab-watchdog
 metadata-worker/__pycache__/
 metadata-worker/__pycache__/worker.cpython-311.pyc
