@@ -21,7 +21,6 @@ volumes:
   jdownloader_config:
   jellyfin_cache:
   jellyfin_config:
-  jellyseer_config:
   jellystat-db_backup:
   jellystat-db_backup_sql:
   jellystat_backup-data:
@@ -525,31 +524,6 @@ services:
       - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
 
-  jellyseerr:
-    image: fallenbagel/jellyseerr:latest
-    env_file:
-      - ./global.env
-    environment:
-      - LOG_LEVEL=info
-      - PORT=5055 # optional
-    networks:
-      - default
-      - apprise-net
-    ports:
-      - 5055:5055
-    volumes:
-      - jellyseer_config:/app/config
-    restart: unless-stopped
-    healthcheck:
-      test: "exit 0"
-      interval: 60s
-      timeout: 20s
-      retries: 5
-    labels:
-      - "wud.watch=true"
-      - "wud.trigger.dockercompose.local.enabled=true"
-      - "wud.trigger.apprise.local.enabled=true"
-      - "wud.watch.digest=true"
 
   jellystat:
     image: cyfershepard/jellystat:latest
