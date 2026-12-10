@@ -7,6 +7,7 @@ volumes:
   abr-db_backup:
   abr-db_data:
   abr_config:
+  abs_backups:
   abs_config:
   abs_metadata:
   bazarr_config:
