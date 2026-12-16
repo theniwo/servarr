@@ -957,6 +957,7 @@ services:
       - recyclarr_config:/config
     env_file:
       - ./global.env
+      - ./recyclarr.env
     healthcheck:
       test: "exit 0"
       interval: 60s
