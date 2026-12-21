@@ -223,7 +223,7 @@ services:
     env_file:
       - ./abr-db.env
       - ./global.env
-    image: postgres:16
+    image: postgres:16.16
     volumes:
       - abr-db_data:/var/lib/postgresql/data
     healthcheck:
@@ -560,7 +560,7 @@ services:
       - ./jellystat-db.env
       - ./global.env
     #image: postgres:15.2
-    image: postgres:16
+    image: postgres:16.16
     environment:
       POSTGRES_DB: 'jfstat'
     volumes:
@@ -826,7 +826,7 @@ services:
       - "wud.watch.digest=true"
 
   radarr-db:
-    image: postgres:16
+    image: postgres:16.16
     env_file:
       - ./radarr-db.env
       - ./global.env
