@@ -11,6 +11,7 @@ volumes:
   abs_config:
   abs_metadata:
   bazarr_config:
+  bazarr_queue_state:
   cwa_config:
   komga_config:
   cwa_plugins:
@@ -378,6 +379,39 @@ services:
       - "wud.trigger.dockercompose.local.enabled=true"
       - "wud.trigger.apprise.local.enabled=true"
       - "wud.watch.digest=true"
+
+  bazarr-subtitle-queue:
+    image: local/bazarr-subtitle-queue:1
+    build:
+      context: ./bazarr-subtitle-queue
+      dockerfile: Dockerfile
+    environment:
+      - BAZARR_URL=http://bazarr:6767
+      - BAZARR_CONFIG=/bazarr-config/config/config.yaml
+      - BAZARR_DATABASE=/bazarr-config/db/bazarr.db
+      - QUEUE_MAX_EPISODES=10
+      - QUEUE_INTERVAL_SECONDS=86400
+      - QUEUE_RETRY_DAYS=14
+      - QUEUE_REQUEST_DELAY_SECONDS=15
+      - QUEUE_REQUEST_TIMEOUT_SECONDS=180
+      - QUEUE_MIN_SCORE=70
+      - TZ=Europe/Berlin
+    volumes:
+      - bazarr_config:/bazarr-config:ro
+      - media:/media
+      - bazarr_queue_state:/state
+    depends_on:
+      bazarr:
+        condition: service_started
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    user: "1000:1000"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
 
   deluge:
     image: lscr.io/linuxserver/deluge:latest
