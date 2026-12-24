@@ -25,6 +25,7 @@ DATABASE_PATH = Path(os.environ.get("BAZARR_DATABASE", "/bazarr-config/db/bazarr
 STATE_PATH = Path(os.environ.get("QUEUE_STATE", "/state/queue-state.json"))
 MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", "/media/VIDEO"))
 MAX_EPISODES_PER_RUN = int(os.environ.get("QUEUE_MAX_EPISODES", "10"))
+MAX_DOWNLOADS_PER_RUN = int(os.environ.get("QUEUE_MAX_DOWNLOADS", "10"))
 INTERVAL_SECONDS = int(os.environ.get("QUEUE_INTERVAL_SECONDS", "86400"))
 RETRY_DAYS = int(os.environ.get("QUEUE_RETRY_DAYS", "14"))
 REQUEST_DELAY_SECONDS = float(os.environ.get("QUEUE_REQUEST_DELAY_SECONDS", "15"))
@@ -399,7 +400,7 @@ def wait_for_track(episode_id: int, language: str, forced: bool, max_wait: int =
     return False
 
 
-def process_episode(item: dict, now: float, state: dict) -> tuple[int, int]:
+def process_episode(item: dict, now: float, state: dict, downloads_remaining: int) -> tuple[int, int]:
     label = f"{item['series_title']} S{item['season']:02d}E{item['episode']:02d} {item['episode_title']}"
     try:
         response = api_request(
@@ -418,6 +419,8 @@ def process_episode(item: dict, now: float, state: dict) -> tuple[int, int]:
 
     downloaded = successful = 0
     for language, forced, attempt_key in item["pairs"]:
+        if downloaded >= downloads_remaining:
+            break
         candidate = find_candidate(results, language, forced)
         if candidate is None:
             state["attempted_at"][attempt_key] = now
@@ -459,7 +462,7 @@ def run_cycle(state: dict, dry_run: bool = False) -> None:
             ensure_profile_assignments(connection, all_id, regular_id)
         queue, pending, exceptions = compute_due_queue(connection, state, now)
     log(f"English-only/Office exceptions: {len(exceptions)} series")
-    log(f"Due episodes: {pending}; selected this run: {len(queue)} (limit {MAX_EPISODES_PER_RUN})")
+    log(f"Due episodes: {pending}; selected this run: {len(queue)} (limit {MAX_EPISODES_PER_RUN}); accepted downloads capped at {MAX_DOWNLOADS_PER_RUN}")
     if dry_run:
         for item in queue:
             pairs = ",".join(f"{lang}{':forced' if forced else ''}" for lang, forced, _ in item["pairs"])
@@ -468,7 +471,9 @@ def run_cycle(state: dict, dry_run: bool = False) -> None:
 
     downloaded = successful = 0
     for item in queue:
-        d, s = process_episode(item, now, state)
+        if downloaded >= MAX_DOWNLOADS_PER_RUN:
+            break
+        d, s = process_episode(item, now, state, MAX_DOWNLOADS_PER_RUN - downloaded)
         downloaded += d
         successful += s
         save_state(state)
@@ -481,8 +486,8 @@ def main() -> None:
     parser.add_argument("--once", action="store_true", help="run one queue batch and exit")
     parser.add_argument("--dry-run", action="store_true", help="show a batch without searching or downloading")
     args = parser.parse_args()
-    if MAX_EPISODES_PER_RUN < 1:
-        raise SystemExit("QUEUE_MAX_EPISODES must be at least 1")
+    if MAX_EPISODES_PER_RUN < 1 or MAX_DOWNLOADS_PER_RUN < 1:
+        raise SystemExit("Queue episode and download limits must be at least 1")
     if args.dry_run:
         run_cycle(load_state(), dry_run=True)
         return
